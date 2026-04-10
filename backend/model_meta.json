@@ -1,0 +1,16 @@
+{
+  "features": [
+    "ph",
+    "hardness",
+    "solids",
+    "chloramines",
+    "sulfate",
+    "conductivity",
+    "organic_carbon",
+    "trihalomethanes",
+    "turbidity"
+  ],
+  "accuracy": 0.93125,
+  "n_estimators": 150,
+  "n_samples": 3200
+}

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SafeWater AI — AI-powered water quality prediction system using dual-engine ML and WHO validation. Know before you drink.">
+    <meta name="keywords" content="water quality, AI prediction, machine learning, WHO standards, potability, safe water">
+    <meta name="author" content="SafeWater AI">
+    <title>SafeWater AI — Know Before You Drink</title>
+    <link rel="stylesheet" href="./css/styles.css">
+    <script src="./js/charts.js"></script>
+    <script src="./js/app.js"></script>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Analyzing water quality...</div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Mobile Toggle -->
+    <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle menu">☰</button>
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+
+    <div class="app-layout">
+        <!-- ═══ Sidebar ═══ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">💧</div>
+                <div class="brand-text">
+                    <h1>SafeWater AI</h1>
+                    <span>Dual-Engine Analysis</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Main</div>
+                <a class="nav-item active" data-view="dashboard" id="nav-dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item" data-view="predict" id="nav-predict">
+                    <span class="nav-icon">🔬</span>
+                    <span>New Prediction</span>
+                </a>
+                <a class="nav-item" data-view="results" id="nav-results">
+                    <span class="nav-icon">📋</span>
+                    <span>Results</span>
+                </a>
+
+                <div class="nav-section-label">Data</div>
+                <a class="nav-item" data-view="history" id="nav-history">
+                    <span class="nav-icon">🕐</span>
+                    <span>History</span>
+                </a>
+                <a class="nav-item" data-view="analytics" id="nav-analytics">
+                    <span class="nav-icon">📈</span>
+                    <span>Analytics</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="engine-badge">
+                    <div class="dot"></div>
+                    <span>Dual Engine Active</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ═══ Main Content ═══ -->
+        <main class="main-content">
+            <header class="page-header">
+                <div>
+                    <h2 id="page-title">Dashboard</h2>
+                    <div class="breadcrumb" id="page-breadcrumb">SafeWater AI / Dashboard</div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary btn-sm" id="header-predict-btn" onclick="App.navigateTo('predict')">
+                        ⚡ New Prediction
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- ══ Dashboard View ══ -->
+                <div class="view active" id="view-dashboard">
+                    <div class="hero-section">
+                        <h2>Know Before You Drink 💧</h2>
+                        <p>AI-powered water quality prediction combining Machine Learning with WHO safety validation. Enter 9 parameters — get an instant, trustworthy verdict.</p>
+                        <div class="hero-actions">
+                            <button class="btn btn-primary btn-lg" onclick="App.navigateTo('predict')">
+                                🔬 Start Prediction
+                            </button>
+                            <button class="btn btn-secondary btn-lg" onclick="App.navigateTo('analytics')">
+                                📈 View Analytics
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid" id="dashboard-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon">🔢</div>
+                            <div class="stat-value" id="stat-total">0</div>
+                            <div class="stat-label">Total Predictions</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-value" id="stat-safe">0</div>
+                            <div class="stat-label">Safe Results</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">⚠️</div>
+                            <div class="stat-value" id="stat-unsafe">0</div>
+                            <div class="stat-label">Unsafe Results</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🎯</div>
+                            <div class="stat-value" id="stat-accuracy">—</div>
+                            <div class="stat-label">Model Accuracy</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Recent Predictions</h3>
+                            <button class="btn btn-secondary btn-sm" onclick="App.navigateTo('history')">View All</button>
+                        </div>
+                        <div id="dashboard-recent">
+                            <div class="empty-state">
+                                <div class="empty-icon">🧪</div>
+                                <h3>No predictions yet</h3>
+                                <p>Start your first water quality analysis to see results here.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ Predict View ══ -->
+                <div class="view" id="view-predict">
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h3>Water Quality Parameters</h3>
+                            <span class="card-badge" style="background:var(--accent-glow);color:var(--accent-primary);border:1px solid var(--border-accent)">9 Parameters</span>
+                        </div>
+                        <p class="text-muted mb-2" style="font-size:13px;">Enter the physicochemical measurements from your water sample. All fields are required.</p>
+
+                        <form id="predict-form" onsubmit="return App.handlePredict(event)">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>pH Level <span class="param-unit">(pH)</span></label>
+                                    <input type="number" step="0.01" min="0" max="14" name="ph" id="input-ph" placeholder="e.g. 7.0" required>
+                                    <input type="range" min="0" max="14" step="0.1" value="7" oninput="document.getElementById('input-ph').value=this.value">
+                                    <div class="param-range"><span>0</span><span>WHO: 6.5–8.5</span><span>14</span></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Hardness <span class="param-unit">(mg/L)</span></label>
+                                    <input type="number" step="0.1" min="0" max="1000" name="hardness" id="input-hardness" placeholder="e.g. 200" required>
+                                    <input type="range" min="0" max="600" step="1" value="200" oninput="document.getElementById('input-hardness').value=this.value">
+                                    <div class="param-range"><span>0</span><span>WHO: 50–300</span><span>600</span></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Total Dissolved Solids <span class="param-unit">(ppm)</span></label>
+                                    <input type="number" step="1" min="0" max="100000" name="solids" id="input-solids" placeholder="e.g. 20000" required>
+                                    <input type="range" min="0" max="60000" step="100" value="20000" oninput="document.getElementById('input-solids').value=this.value">
+                                    <div class="param-range"><span>0</span><span>WHO: 500–35000</span><span>60000</span></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Chloramines <span class="param-unit">(mg/L)</span></label>
+                                    <input type="number" step="0.01" min="0" max="15" name="chloramines" id="input-chloramines" placeholder="e.g. 7.0" required>
+                                    <input type="range" min="0" max="12" step="0.1" value="4" oninput="document.getElementById('input-chloramines').value=this.value">
+                                    <div class="param-range"><span>0</span><span>WHO: 1.0–4.0</span><span>12</span></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Sulfate <span class="param-unit">(mg/L)</span></label>
+                                    <input type="number" step="0.1" min="0" max="600" name="sulfate" id="input-sulfate" placeholder="e.g. 300" required>
+                                    <input type="range" min="0" max="500" step="1" value="200" oninput="document.getElementById('input-sulfate').value=this.value">
+                                    <div class="param-range"><span>0</span><span>WHO: 20–250</span><span>500</span></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Conductivity <span class="param-unit">(μS/cm)</span></label>
+                                    <input type="number" step="0.1" min="0" max="2000" name="conductivity" id="input-conductivity" placeholder="e.g. 400" required>
+                                    <input type="range" min="0" max="1200" step="1" value="400" oninput="document.getElementById('input-conductivity').value=this.value">
+                                    <div class="param-range"><span>0</span><span>WHO: 100–600</span><span>1200</span></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Organic Carbon <span class="param-unit">(mg/L)</span></label>
+                                    <input type="number" step="0.01" min="0" max="50" name="organic_carbon" id="input-organic_carbon" placeholder="e.g. 14" required>
+                                    <input type="range" min="0" max="30" step="0.1" value="10" oninput="document.getElementById('input-organic_carbon').value=this.value">
+                                    <div class="param-range"><span>0</span><span>WHO: 1.0–15.0</span><span>30</span></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Trihalomethanes <span class="param-unit">(μg/L)</span></label>
+                                    <input type="number" step="0.1" min="0" max="200" name="trihalomethanes" id="input-trihalomethanes" placeholder="e.g. 60" required>
+                                    <input type="range" min="0" max="150" step="0.5" value="50" oninput="document.getElementById('input-trihalomethanes').value=this.value">
+                                    <div class="param-range"><span>0</span><span>WHO: 0–80</span><span>150</span></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Turbidity <span class="param-unit">(NTU)</span></label>
+                                    <input type="number" step="0.01" min="0" max="15" name="turbidity" id="input-turbidity" placeholder="e.g. 3.5" required>
+                                    <input type="range" min="0" max="10" step="0.1" value="3" oninput="document.getElementById('input-turbidity').value=this.value">
+                                    <div class="param-range"><span>0</span><span>WHO: 0–4.0</span><span>10</span></div>
+                                </div>
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <div class="flex gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg" id="predict-submit-btn">
+                                    🔬 Analyze Water Quality
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-lg" onclick="App.fillSampleData()">
+                                    📋 Load Sample Data
+                                </button>
+                                <button type="reset" class="btn btn-secondary btn-lg">
+                                    🗑️ Clear
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ══ Results View ══ -->
+                <div class="view" id="view-results">
+                    <div id="results-content">
+                        <div class="empty-state">
+                            <div class="empty-icon">📋</div>
+                            <h3>No results to display</h3>
+                            <p>Run a prediction first to see the analysis results.</p>
+                            <button class="btn btn-primary mt-2" onclick="App.navigateTo('predict')">🔬 New Prediction</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ History View ══ -->
+                <div class="view" id="view-history">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Prediction History</h3>
+                            <div class="flex gap-1">
+                                <button class="btn btn-secondary btn-sm" onclick="App.refreshHistory()">🔄 Refresh</button>
+                                <button class="btn btn-danger btn-sm" onclick="App.clearHistory()" id="clear-history-btn">🗑️ Clear</button>
+                            </div>
+                        </div>
+                        <div id="history-content">
+                            <div class="empty-state">
+                                <div class="empty-icon">🕐</div>
+                                <h3>No history yet</h3>
+                                <p>Predictions will appear here as you analyze water samples.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ Analytics View ══ -->
+                <div class="view" id="view-analytics">
+                    <div class="stats-grid" id="analytics-stats"></div>
+                    <div class="chart-grid" id="analytics-charts">
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3>Safety Distribution</h3>
+                            </div>
+                            <canvas id="chart-pie" width="380" height="280"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3>Risk Level Breakdown</h3>
+                            </div>
+                            <canvas id="chart-risk" width="380" height="280"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3>Average Confidence Over Time</h3>
+                            </div>
+                            <canvas id="chart-confidence" width="380" height="280"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3>Parameter WHO Compliance</h3>
+                            </div>
+                            <canvas id="chart-params" width="380" height="280"></canvas>
+                        </div>
+                    </div>
+                    <div id="analytics-empty" class="hidden">
+                        <div class="empty-state">
+                            <div class="empty-icon">📈</div>
+                            <h3>No data for analytics</h3>
+                            <p>Run some predictions to generate charts and insights.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/charts.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
